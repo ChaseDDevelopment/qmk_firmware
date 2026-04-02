@@ -37,7 +37,10 @@ __attribute__((weak)) bool chased_is_game_layer_active(void) {
 
 oled_rotation_t chased_oled_init(oled_rotation_t rotation) {
     (void)rotation;
-    return OLED_ROTATION_270;
+    if (is_keyboard_master()) {
+        return OLED_ROTATION_270;
+    }
+    return OLED_ROTATION_0;
 }
 
 static void render_master_compose(void) {
