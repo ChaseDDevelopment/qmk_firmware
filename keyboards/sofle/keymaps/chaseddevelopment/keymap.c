@@ -30,6 +30,16 @@ static bool caps_seen_on = false;
 static bool physical_lshift_down = false;
 static bool physical_rshift_down = false;
 static uint32_t shift_stuck_since = 0;
+static uint8_t held_shift_mod_taps = 0;
+
+static bool is_shift_mod_tap(uint16_t keycode) {
+    if (keycode < QK_MOD_TAP || keycode > QK_MOD_TAP_MAX) {
+        return false;
+    }
+
+    uint8_t mods = mod_config(QK_MOD_TAP_GET_MODS(keycode));
+    return (mods & MOD_MASK_SHIFT) != 0;
+}
 
 enum custom_keycodes {
     KC_PRVWD = QK_USER,
@@ -59,7 +69,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_QWERTY] = LAYOUT(
   KC_GRV,   KC_1,   KC_2,    KC_3,    KC_4,    KC_5,                     KC_6,    KC_7,    KC_8,    KC_9,    KC_0,  KC_GRV,
   KC_TAB,   KC_Q,   KC_W,    KC_E,    KC_R,    KC_T,                     KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,  KC_BSPC,
-  KC_ESC,   KC_A,   KC_S,    KC_D,    KC_F,    KC_G,                     KC_H,    KC_J,    KC_K,    KC_L, KC_SCLN,  KC_QUOT,
+  KC_ESC, LGUI_T(KC_A), LALT_T(KC_S), LSFT_T(KC_D), LCTL_T(KC_F), KC_G,  KC_H, RCTL_T(KC_J), RSFT_T(KC_K), RALT_T(KC_L), RGUI_T(KC_SCLN), KC_QUOT,
   KC_LSFT,  KC_Z,   KC_X,    KC_C,    KC_V,    KC_B, KC_MUTE,     KC_MPLY,KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH,  KC_RSFT,
                  KC_LGUI,KC_LALT,KC_LCTL, MO(_LOWER), KC_ENT,      KC_SPC,  MO(_RAISE), KC_RCTL, KC_RALT, KC_RGUI
 ),
@@ -122,7 +132,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_GAMING] = LAYOUT(
   _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, TG(_GAMING),
   _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-  _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
+  KC_ESC,  KC_A,   KC_S,    KC_D,    KC_F,    KC_G,                       KC_H,    KC_J,    KC_K,    KC_L, KC_SCLN,  KC_QUOT,
   _______, _______, _______, _______, _______, _______, _______,  KC_MPLY, _______, _______, _______, _______, _______, _______,
                    _______, _______, KC_SPC, KC_LCTL, _______,     _______, _______, _______, _______, _______
 ),
@@ -262,6 +272,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             }
         }
     }
+
+    if (is_shift_mod_tap(keycode)) {
+        if (record->event.pressed) {
+            held_shift_mod_taps++;
+        } else if (held_shift_mod_taps > 0) {
+            held_shift_mod_taps--;
+        }
+    }
     
     switch (keycode) {
         case KC_PRVWD:
@@ -383,8 +401,8 @@ void matrix_scan_user(void) {
 
     // Anti-stuck Shift: if Shift mod is active with no physical Shift key held, clear it after debounce
     bool shift_mod_active = (get_mods() & MOD_MASK_SHIFT) != 0;
-    bool any_physical_shift = physical_lshift_down || physical_rshift_down;
-    if (shift_mod_active && !any_physical_shift) {
+    bool any_shift_source = physical_lshift_down || physical_rshift_down || held_shift_mod_taps > 0;
+    if (shift_mod_active && !any_shift_source) {
         if (shift_stuck_since == 0) {
             shift_stuck_since = timer_read32();
         } else if (timer_elapsed32(shift_stuck_since) > 150) {
@@ -411,59 +429,3 @@ bool led_update_user(led_t led_state) {
     }
     return true;
 }
-
-#ifdef VIA_ENABLE
-// Gracefully respond to VIA lighting queries for unsupported channels
-void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
-    (void)length;
-    uint8_t *command_id = &data[0];
-    uint8_t *channel_id = &data[1];
-
-#ifndef BACKLIGHT_ENABLE
-    if (*channel_id == id_qmk_backlight_channel) {
-        if (*command_id == id_custom_get_value) {
-            uint8_t *value_id   = &data[2];
-            uint8_t *value_data = &data[3];
-            switch (*value_id) {
-                case id_qmk_backlight_brightness:
-                case id_qmk_backlight_effect:
-                    value_data[0] = 0; // report disabled/zero
-                    break;
-                default:
-                    break;
-            }
-        }
-        // Accept set/save as no-ops
-        return;
-    }
-#endif
-
-#ifndef RGBLIGHT_ENABLE
-    if (*channel_id == id_qmk_rgblight_channel) {
-        if (*command_id == id_custom_get_value) {
-            uint8_t *value_id   = &data[2];
-            uint8_t *value_data = &data[3];
-            switch (*value_id) {
-                case id_qmk_rgblight_brightness:
-                case id_qmk_rgblight_effect:
-                case id_qmk_rgblight_effect_speed:
-                    value_data[0] = 0;
-                    break;
-                case id_qmk_rgblight_color:
-                    value_data[0] = 0; // hue
-                    value_data[1] = 0; // sat
-                    break;
-                default:
-                    break;
-            }
-        }
-        // Accept set/save as no-ops
-        return;
-    }
-#endif
-
-    // Not handled by keyboard-level custom handler
-    *command_id = id_unhandled;
-}
-#endif // VIA_ENABLE
-

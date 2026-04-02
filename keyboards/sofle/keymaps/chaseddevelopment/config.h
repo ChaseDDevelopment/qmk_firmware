@@ -12,14 +12,18 @@
 #    define OLED_FONT_H "users/chaseddevelopment/oled/fonts/glcdfont.c"
 #endif
 
-// Increase VIA dynamic layers to allow future expansion
-#ifndef DYNAMIC_KEYMAP_LAYER_COUNT
-#    define DYNAMIC_KEYMAP_LAYER_COUNT 8
-#endif
-
 // Split keyboard configuration
 #define SPLIT_WPM_ENABLE
 #define MASTER_LEFT
+
+// Tapping configuration (home-row mods feel similar to ZMK)
+#undef QUICK_TAP_TERM
+#define QUICK_TAP_TERM 150
+#undef TAPPING_TERM
+#define TAPPING_TERM 225
+#define TAPPING_TERM_PER_KEY
+
+#define CHORDAL_HOLD
 
 // OLED configuration
 #define CUSTOM_LAYER_READ

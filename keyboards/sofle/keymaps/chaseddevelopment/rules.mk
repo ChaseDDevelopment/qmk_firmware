@@ -1,7 +1,7 @@
 TRI_LAYER_ENABLE = yes
 
-# Enable VIA support (dynamic keymap over RAW HID)
-VIA_ENABLE = yes
+# Disable VIA permanently for this keymap
+VIA_ENABLE = no
 
 # Enable OLED displays
 OLED_ENABLE = yes
@@ -10,7 +10,7 @@ OLED_ENABLE = yes
 RGB_MATRIX_ENABLE = yes
 RGBLIGHT_ENABLE = no
 
-# Enable encoder support with VIA mapping
+# Enable encoder support
 ENCODER_ENABLE = yes
 ENCODER_MAP_ENABLE = yes
 
