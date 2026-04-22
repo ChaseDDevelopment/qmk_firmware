@@ -43,7 +43,14 @@
 
 // Split keyboard configuration
 #define SPLIT_WPM_ENABLE
+// Handedness is inferred from USB presence + MASTER_LEFT. No EE_HANDS (single
+// firmware file, flash the same .uf2 to both halves). USB must be plugged
+// into the left half for this to work.
 #define MASTER_LEFT
+// RP2040 PIO resource allocation: WS2812 keeps PIO0 (vendor driver default),
+// split serial moves to PIO1 so both drivers don't share a PIO IRQ.
+// Matches splitkb Halcyon family convention.
+#define SERIAL_PIO_USE_PIO1
 
 // OLED configuration
 #define CUSTOM_LAYER_READ

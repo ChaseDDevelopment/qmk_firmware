@@ -46,6 +46,16 @@ static bool caps_seen_on = false;
 static bool physical_lshift_down = false;
 static bool physical_rshift_down = false;
 static uint32_t shift_stuck_since = 0;
+static uint8_t held_shift_mod_taps = 0;
+
+static bool is_shift_mod_tap(uint16_t keycode) {
+    if (keycode < QK_MOD_TAP || keycode > QK_MOD_TAP_MAX) {
+        return false;
+    }
+
+    uint8_t mods = mod_config(QK_MOD_TAP_GET_MODS(keycode));
+    return (mods & MOD_MASK_SHIFT) != 0;
+}
 
 enum custom_keycodes {
     RGB_SOFT_OFF = SAFE_RANGE
@@ -67,8 +77,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
 [_QWERTY] = LAYOUT_split_3x6_3(
   KC_TAB,   KC_Q,   KC_W,    KC_E,    KC_R,    KC_T,                     KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,  KC_BSPC,
-  KC_LCTL,  KC_A, KC_S, KC_D, KC_F, KC_G,
-            KC_H, KC_J, KC_K, KC_L, KC_SCLN, KC_QUOT,
+  KC_LCTL,  LGUI_T(KC_A), LALT_T(KC_S), LSFT_T(KC_D), LCTL_T(KC_F), KC_G,
+            KC_H, RCTL_T(KC_J), RSFT_T(KC_K), RALT_T(KC_L), RGUI_T(KC_SCLN), KC_QUOT,
   KC_LSFT,  KC_Z,   KC_X,    KC_C,    KC_V,    KC_B,                     KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH,  KC_ESC,
                              KC_LGUI, MO(_LOWER), KC_ENT,      KC_SPC, MO(_RAISE), KC_RALT
 ),
@@ -105,7 +115,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_RAISE] = LAYOUT_split_3x6_3(
   S(KC_GRV), S(KC_1), S(KC_2), S(KC_3), S(KC_4), S(KC_5),              S(KC_6), S(KC_7), S(KC_8), S(KC_9), S(KC_0), KC_BSPC,
   KC_LCTL,  _______, RGB_SOFT_OFF, KC_MPRV, KC_MPLY, KC_MNXT,          KC_GRV,  KC_BSLS, KC_RBRC, KC_LBRC, KC_MINS, KC_EQL,
-  KC_LSFT,  RGB_TOG, RGB_VAI,   RGB_VAD, KC_VOLD, KC_VOLU,              S(KC_GRV), S(KC_BSLS), S(KC_RBRC), S(KC_LBRC), S(KC_EQL), S(KC_MINS),
+  KC_LSFT,  RM_TOGG, RM_VALU,   RM_VALD, KC_VOLD, KC_VOLU,              S(KC_GRV), S(KC_BSLS), S(KC_RBRC), S(KC_LBRC), S(KC_EQL), S(KC_MINS),
                              KC_LGUI, TG(_GAMING), KC_ENT,      KC_SPC, _______, KC_RALT
 ),
 
@@ -235,6 +245,14 @@ bool oled_task_user(void) {
 #endif
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (is_shift_mod_tap(keycode)) {
+        if (record->event.pressed) {
+            held_shift_mod_taps++;
+        } else if (held_shift_mod_taps > 0) {
+            held_shift_mod_taps--;
+        }
+    }
+
     switch (keycode) {
         case KC_CAPS:
             // Block Caps from any source unless explicitly allowed by firmware
@@ -284,8 +302,8 @@ void matrix_scan_user(void) {
 
     // Anti-stuck Shift: if Shift mod is active with no physical Shift key held, clear it after debounce
     bool shift_mod_active = (get_mods() & MOD_MASK_SHIFT) != 0;
-    bool any_physical_shift = physical_lshift_down || physical_rshift_down;
-    if (shift_mod_active && !any_physical_shift) {
+    bool any_shift_source = physical_lshift_down || physical_rshift_down || held_shift_mod_taps > 0;
+    if (shift_mod_active && !any_shift_source) {
         if (shift_stuck_since == 0) {
             shift_stuck_since = timer_read32();
         } else if (timer_elapsed32(shift_stuck_since) > 150) {
