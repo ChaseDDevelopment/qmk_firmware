@@ -64,6 +64,10 @@ static void render_master_compose(void) {
     render_mod_status_ctrl_shift(mods);
 }
 
+#ifndef CHASED_MASTER_FRAME_MS
+#    define CHASED_MASTER_FRAME_MS 50   // ~20 FPS for glyph/layer/mod cluster
+#endif
+
 void chased_oled_task_master(void) {
     // Honor OLED timeout on master explicitly, and sync RGB Matrix state
     #if OLED_TIMEOUT > 0
@@ -74,8 +78,16 @@ void chased_oled_task_master(void) {
         oled_on();
     }
     #endif
-    // Compose Luna on the left, status (layers + condensed mods) on the right
-    render_master_compose();
+    // Throttle the full compose: OLED I2C flush blocks the main loop, and
+    // redirtying the framebuffer every tick starves split transport. 20 FPS
+    // is more than enough for glyph/layer transitions.
+    static uint32_t last_compose = 0;
+    if (timer_elapsed32(last_compose) >= CHASED_MASTER_FRAME_MS) {
+        render_master_compose();
+        last_compose = timer_read32();
+    }
+    // Luna stays outside the gate: it's already self-throttled at 200ms
+    // internally and tracks sneak/jump state cheaply on every call.
     chased_update_luna_anim();
 }
 

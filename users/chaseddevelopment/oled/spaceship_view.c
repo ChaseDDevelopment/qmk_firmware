@@ -2,7 +2,15 @@
 
 #ifdef CHASED_OLED_RIGHT_SPACESHIP
 
+// Cap the spaceship redraw rate. The OLED I2C flush can block the main loop
+// for ~12 ms per full-frame update; without this gate we dirty the framebuffer
+// every oled_task tick, starving split transport and matrix scan.
+#ifndef CHASED_SPACESHIP_FRAME_MS
+#    define CHASED_SPACESHIP_FRAME_MS 33   // ~30 FPS
+#endif
+
 static unsigned int state = 0;
+static uint32_t     last_frame_time = 0;
 
 static const char PROGMEM space_row_1[] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -201,6 +209,11 @@ static const char PROGMEM mask_row_4[] = {
 };
 
 static void render_space(void) {
+    if (timer_elapsed32(last_frame_time) < CHASED_SPACESHIP_FRAME_MS) {
+        return;
+    }
+    last_frame_time = timer_read32();
+
     char wpm = get_current_wpm();
     char render_row[128];
     int i;
