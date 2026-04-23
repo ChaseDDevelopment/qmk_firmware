@@ -64,77 +64,80 @@ enum custom_keycodes {
 // No special OS dual-role keys
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-/* Base (QWERTY, HRMs)
+/*
+ * QWERTY (HRMs on home row)
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * | Tab  |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * | Ctrl |   A  |   S  |   D  |   F  |   G  |                    |   H  |   J  |   K  |   L  |   ;  |  '   |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | LShf |   Z  |   X  |   C  |   V  |   B  |                    |   N  |   M  |   ,  |   .  |   /  |  Esc |
- * `-----------------------------------+------+------+------+------+------+-----------------------------------'
- *                                     | LGUI | Lower| Enter|      | Space| Raise| RAlt |
- *                                     `--------------------'      `--------------------'
+ * | LShf |   Z  |   X  |   C  |   V  |   B  |                    |   N  |   M  |   ,  |   .  |   /  | Esc  |
+ * `-----------------------------------------'                    `-----------------------------------------'
+ *                         | LGUI | Lower| Enter|      | Space| Raise| RAlt |
+ *                         `--------------------'      `--------------------'
  */
 [_QWERTY] = LAYOUT_split_3x6_3(
-  KC_TAB,   KC_Q,   KC_W,    KC_E,    KC_R,    KC_T,                     KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,  KC_BSPC,
-  KC_LCTL,  LGUI_T(KC_A), LALT_T(KC_S), LSFT_T(KC_D), LCTL_T(KC_F), KC_G,
-            KC_H, RCTL_T(KC_J), RSFT_T(KC_K), RALT_T(KC_L), RGUI_T(KC_SCLN), KC_QUOT,
-  KC_LSFT,  KC_Z,   KC_X,    KC_C,    KC_V,    KC_B,                     KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH,  KC_ESC,
-                             KC_LGUI, MO(_LOWER), KC_ENT,      KC_SPC, MO(_RAISE), KC_RALT
+  KC_TAB,   KC_Q,         KC_W,         KC_E,         KC_R,         KC_T,                     KC_Y,    KC_U,         KC_I,         KC_O,         KC_P,            KC_BSPC,
+  KC_LCTL,  LGUI_T(KC_A), LALT_T(KC_S), LSFT_T(KC_D), LCTL_T(KC_F), KC_G,                     KC_H,    RCTL_T(KC_J), RSFT_T(KC_K), RALT_T(KC_L), RGUI_T(KC_SCLN), KC_QUOT,
+  KC_LSFT,  KC_Z,         KC_X,         KC_C,         KC_V,         KC_B,                     KC_N,    KC_M,         KC_COMM,      KC_DOT,       KC_SLSH,         KC_ESC,
+                                        KC_LGUI,      MO(_LOWER),   KC_ENT,      KC_SPC,      MO(_RAISE),            KC_RALT
 ),
 
-/* LOWER (Numbers & Navigation)
+/*
+ * LOWER (Numbers, F-keys & Navigation)
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * | Tab  |   1  |   2  |   3  |   4  |   5  |                    |   6  |   7  |   8  |   9  |   0  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      |      |      |      |      |      |                    | Left | Down |  Up  | Right|      |      |
+ * | Ctrl |  F1  |  F2  |  F3  |  F4  |  F5  |                    | End  | Home | Right|  Up  | Down | Left |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | LShf |      |      |      |      |      |                    |      |      |      |      |      |      |
- * `-----------------------------------+------+------+------+------+------+-----------------------------------'
- *                                     | LGUI |      | Enter|      | Space|      | RAlt |
- *                                     `--------------------'      `--------------------'
+ * | LShf |  F6  |  F7  |  F8  |  F9  | F10  |                    |      |      | Del  | F11  | F12  |      |
+ * `-----------------------------------------'                    `-----------------------------------------'
+ *                         | LGUI |      | Enter|      | Space|      | LAlt |
+ *                         `--------------------'      `--------------------'
  */
 [_LOWER] = LAYOUT_split_3x6_3(
-  KC_TAB,   KC_1,   KC_2,   KC_3,   KC_4,   KC_5,                     KC_6,   KC_7,   KC_8,   KC_9,   KC_0,   KC_BSPC,
-  KC_LCTL,  KC_F1,  KC_F2,  KC_F3,  KC_F4,  KC_F5,                   KC_END, KC_HOME,KC_RGHT,KC_UP,  KC_DOWN,KC_LEFT,
-  KC_LSFT,  KC_F6,  KC_F7,  KC_F8,  KC_F9,  KC_F10,                  _______,_______,KC_DEL, KC_F11, KC_F12, _______,
-                             KC_LGUI, _______, KC_ENT,      KC_SPC, _______, KC_LALT
+  KC_TAB,   KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                     KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_BSPC,
+  KC_LCTL,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                    KC_END,  KC_HOME, KC_RGHT, KC_UP,   KC_DOWN, KC_LEFT,
+  KC_LSFT,  KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,                   _______, _______, KC_DEL,  KC_F11,  KC_F12,  _______,
+                             KC_LGUI, _______,     KC_ENT,      KC_SPC, _______,     KC_LALT
 ),
 
-/* RAISE (Symbols & RGB Controls)
+/*
+ * RAISE (Symbols, Media & RGB Controls)
  * ,-----------------------------------------.                    ,-----------------------------------------.
- * |      |  !  |  @  |  #  |  $  |  %  |                    |  ^  |  &  |  *  |  (  |  )  | Bspc |
+ * |   ~  |   !  |   @  |   #  |   $  |   %  |                    |   ^  |   &  |   *  |   (  |   )  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Ctrl |      | rgb0|      |      |      |                    |  =  |  -  |  [  |  ]  |  \ |  `   |
+ * | Ctrl |      |RGBoff| MPrv | MPly | MNxt |                    |   `  |   \  |   ]  |   [  |   -  |   =  |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | LShf | RGBT | BRI+| BRI-|      |      |                    |  _  |  +  |  {  |  }  |  |  |  ~   |
- * `-----------------------------------+------+------+------+------+------+-----------------------------------'
- *                                     | LGUI |  GAME| Enter|      | Space|      | RAlt |
- *                                     `--------------------'      `--------------------'
+ * | LShf | RMTg | RMV+ | RMV- | VolD | VolU |                    |   ~  |   |  |   }  |   {  |   +  |   _  |
+ * `-----------------------------------------'                    `-----------------------------------------'
+ *                         | LGUI | Game | Enter|      | Space|      | RAlt |
+ *                         `--------------------'      `--------------------'
  */
 [_RAISE] = LAYOUT_split_3x6_3(
-  S(KC_GRV), S(KC_1), S(KC_2), S(KC_3), S(KC_4), S(KC_5),              S(KC_6), S(KC_7), S(KC_8), S(KC_9), S(KC_0), KC_BSPC,
-  KC_LCTL,  _______, RGB_SOFT_OFF, KC_MPRV, KC_MPLY, KC_MNXT,          KC_GRV,  KC_BSLS, KC_RBRC, KC_LBRC, KC_MINS, KC_EQL,
-  KC_LSFT,  RM_TOGG, RM_VALU,   RM_VALD, KC_VOLD, KC_VOLU,              S(KC_GRV), S(KC_BSLS), S(KC_RBRC), S(KC_LBRC), S(KC_EQL), S(KC_MINS),
-                             KC_LGUI, TG(_GAMING), KC_ENT,      KC_SPC, _______, KC_RALT
+  S(KC_GRV), S(KC_1),  S(KC_2),      S(KC_3), S(KC_4), S(KC_5),            S(KC_6),   S(KC_7),    S(KC_8),    S(KC_9),    S(KC_0),   KC_BSPC,
+  KC_LCTL,   _______,  RGB_SOFT_OFF, KC_MPRV, KC_MPLY, KC_MNXT,            KC_GRV,    KC_BSLS,    KC_RBRC,    KC_LBRC,    KC_MINS,   KC_EQL,
+  KC_LSFT,   RM_TOGG,  RM_VALU,      RM_VALD, KC_VOLD, KC_VOLU,            S(KC_GRV), S(KC_BSLS), S(KC_RBRC), S(KC_LBRC), S(KC_EQL), S(KC_MINS),
+                             KC_LGUI, TG(_GAMING), KC_ENT,      KC_SPC, _______,     KC_RALT
 ),
 
-/* GAMING (Both sides active; exit with TG)
+/*
+ * GAMING (toggle on/off via RAISE + Game thumb)
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * | Esc  |   Q  |   W  |   E  |   R  |   T  |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Ctrl |   A  |   S  |   D  |   F  |   G  |                    |      |      |      |      |      |      |
+ * | Tab  |   A  |   S  |   D  |   F  |   G  |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * | LShf |   Z  |   X  |   C  |   V  |   B  |                    |      |      |      |      |      |      |
- * `-----------------------------------+------+------+------+------+------+-----------------------------------'
- *                                     | LAlt | Space| LCtrl|      | ____ | EXIT | ____ |
- *                                     `--------------------'      `--------------------'
+ * `-----------------------------------------'                    `-----------------------------------------'
+ *                         | LAlt | Space| LCtl |      | LAlt | EXIT | Enter|
+ *                         `--------------------'      `--------------------'
  */
 [_GAMING] = LAYOUT_split_3x6_3(
-  KC_ESC,   KC_Q,   KC_W,    KC_E,    KC_R,    KC_T,                     KC_P,    KC_O,    KC_I,    KC_U,    KC_T,   KC_BSPC,
-  KC_TAB,   KC_A,   KC_S,    KC_D,    KC_F,    KC_G,                     KC_QUOT, KC_SCLN, KC_L,    KC_K,    KC_J,   KC_H,
-  KC_LSFT,  KC_Z,   KC_X,    KC_C,    KC_V,    KC_B,                     KC_ESC,  KC_SLSH, KC_DOT,  KC_COMM, KC_M,   KC_N,
-                             KC_LALT, KC_SPC, KC_LCTL,      KC_LALT, TG(_GAMING), KC_ENT
+  KC_ESC,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                     KC_P,    KC_O,    KC_I,    KC_U,    KC_T,    KC_BSPC,
+  KC_TAB,   KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                     KC_QUOT, KC_SCLN, KC_L,    KC_K,    KC_J,    KC_H,
+  KC_LSFT,  KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                     KC_ESC,  KC_SLSH, KC_DOT,  KC_COMM, KC_M,    KC_N,
+                             KC_LALT, KC_SPC,      KC_LCTL,     KC_LALT, TG(_GAMING), KC_ENT
 ),
 };
 
