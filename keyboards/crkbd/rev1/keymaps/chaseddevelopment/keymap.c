@@ -133,7 +133,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_RAISE] = LAYOUT_split_3x6_3(
   KC_GRV,  KC_INS,  KC_PSCR, KC_APP,  KC_NO,   KC_NO,                     _______,    _______,    _______,    _______,    _______,    _______,
   _______,  KC_LALT, KC_LCTL, KC_LSFT, KC_NO,   KC_CAPS,                   KC_EQL,     KC_MINS,    KC_LBRC,    KC_RBRC,    KC_BSLS,    TG(_GAMING),
-  _______,  C(KC_Z), C(KC_X), C(KC_C), C(KC_V), KC_NO,                     S(KC_MINS), S(KC_EQL),  S(KC_LBRC), S(KC_RBRC), S(KC_BSLS), MO(_NUMPAD),
+  _______,  C(KC_Z), C(KC_X), C(KC_C), C(KC_V), KC_NO,                     S(KC_MINS), S(KC_EQL),  S(KC_LBRC), S(KC_RBRC), S(KC_BSLS), TG(_NUMPAD),
                              _______, _______, _______,      _______, _______,     _______
 ),
 
