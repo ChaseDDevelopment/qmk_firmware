@@ -11,8 +11,8 @@ WPM_ENABLE = yes            # Enable WPM tracking for Luna animation
 USER_NAME := chaseddevelopment
 TRI_LAYER_ENABLE = no       # Not using tri-layer in this keymap
 
-# Enable VIA support (dynamic keymap over RAW HID)
-VIA_ENABLE = yes
+# VIA disabled: keymaps[] in source is authoritative. Re-enable only if using the VIA app.
+VIA_ENABLE = no
 
 # Optimize for space - disable unused features
 MAGIC_ENABLE = no

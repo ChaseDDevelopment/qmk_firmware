@@ -36,6 +36,7 @@ enum crkbd_layers {
     _LOWER,
     _RAISE,
     _GAMING,
+    _NUMPAD,
 };
 
 // No multi-OS layers; single QWERTY base
@@ -58,67 +59,82 @@ static bool is_shift_mod_tap(uint16_t keycode) {
 }
 
 enum custom_keycodes {
-    RGB_SOFT_OFF = SAFE_RANGE
+    KC_PRVWD = QK_USER,
+    KC_NXTWD,
+    KC_LSTRT,
+    KC_LEND,
+    RGB_SOFT_OFF,
 };
 
 // No special OS dual-role keys
 
+// Chordal Hold handedness map for split_3x6_3 (Corne): left half = 'L', right half = 'R'.
+// With PERMISSIVE_HOLD + CHORDAL_HOLD, same-hand rolls resolve as tap (preserving letters),
+// opposite-hand chords can still settle as hold when the other key is fully pressed+released.
+const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM =
+    LAYOUT_split_3x6_3(
+        'L','L','L','L','L','L',   'R','R','R','R','R','R',
+        'L','L','L','L','L','L',   'R','R','R','R','R','R',
+        'L','L','L','L','L','L',   'R','R','R','R','R','R',
+                    'L','L','L',   'R','R','R'
+    );
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 /*
- * QWERTY (HRMs on home row)
+ * QWERTY (HRMs on home row; Sofle-style pinky column)
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * | Tab  |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Ctrl |   A  |   S  |   D  |   F  |   G  |                    |   H  |   J  |   K  |   L  |   ;  |  '   |
+ * | Esc  |   A  |   S  |   D  |   F  |   G  |                    |   H  |   J  |   K  |   L  |   ;  |  '   |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | LShf |   Z  |   X  |   C  |   V  |   B  |                    |   N  |   M  |   ,  |   .  |   /  | Esc  |
+ * | LShf |   Z  |   X  |   C  |   V  |   B  |                    |   N  |   M  |   ,  |   .  |   /  | RShf |
  * `-----------------------------------------'                    `-----------------------------------------'
  *                         | LGUI | Lower| Enter|      | Space| Raise| RAlt |
  *                         `--------------------'      `--------------------'
  */
 [_QWERTY] = LAYOUT_split_3x6_3(
-  KC_TAB,   KC_Q,         KC_W,         KC_E,         KC_R,         KC_T,                     KC_Y,    KC_U,         KC_I,         KC_O,         KC_P,            KC_BSPC,
-  KC_LCTL,  LGUI_T(KC_A), LALT_T(KC_S), LSFT_T(KC_D), LCTL_T(KC_F), KC_G,                     KC_H,    RCTL_T(KC_J), RSFT_T(KC_K), RALT_T(KC_L), RGUI_T(KC_SCLN), KC_QUOT,
-  KC_LSFT,  KC_Z,         KC_X,         KC_C,         KC_V,         KC_B,                     KC_N,    KC_M,         KC_COMM,      KC_DOT,       KC_SLSH,         KC_ESC,
-                                        KC_LGUI,      MO(_LOWER),   KC_ENT,      KC_SPC,      MO(_RAISE),            KC_RALT
+  KC_TAB,   KC_Q,         KC_W,         KC_E,         LT(0,KC_R),   LT(0,KC_T),                   LT(0,KC_Y), LT(0,KC_U),   KC_I,         KC_O,         KC_P,            KC_BSPC,
+  KC_ESC,   LGUI_T(KC_A), LALT_T(KC_S), LSFT_T(KC_D), LCTL_T(KC_F), LT(0,KC_G),                   LT(0,KC_H), RCTL_T(KC_J), RSFT_T(KC_K), RALT_T(KC_L), RGUI_T(KC_SCLN), KC_QUOT,
+  KC_LSFT,  KC_Z,         KC_X,         KC_C,         KC_V,         LT(0,KC_B),                   LT(0,KC_N), KC_M,         KC_COMM,      KC_DOT,       KC_SLSH,         KC_RSFT,
+                                       KC_LGUI,      MO(_LOWER),   KC_ENT,      KC_SPC,      MO(_RAISE),         KC_LCTL
 ),
 
 /*
- * LOWER (Numbers, F-keys & Navigation)
+ * LOWER (Numbers + F-keys + Sofle-style navigation)
  * ,-----------------------------------------.                    ,-----------------------------------------.
- * | Tab  |   1  |   2  |   3  |   4  |   5  |                    |   6  |   7  |   8  |   9  |   0  | Bspc |
+ * |      |   1  |   2  |   3  |   4  |   5  |                    |   6  |   7  |   8  |   9  |   0  | F11  |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Ctrl |  F1  |  F2  |  F3  |  F4  |  F5  |                    | End  | Home | Right|  Up  | Down | Left |
+ * |      |  F1  |  F2  |  F3  |  F4  |  F5  |                    | Left | Down |  Up  | Right|      | F12  |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | LShf |  F6  |  F7  |  F8  |  F9  | F10  |                    |      |      | Del  | F11  | F12  |      |
+ * |      |  F6  |  F7  |  F8  |  F9  | F10  |                    | End  | PgDn | Home | PgUp |      | Del  |
  * `-----------------------------------------'                    `-----------------------------------------'
- *                         | LGUI |      | Enter|      | Space|      | LAlt |
+ *                         |      |      | Enter|      | Space|      |      |
  *                         `--------------------'      `--------------------'
  */
 [_LOWER] = LAYOUT_split_3x6_3(
-  KC_TAB,   KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                     KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_BSPC,
-  KC_LCTL,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                    KC_END,  KC_HOME, KC_RGHT, KC_UP,   KC_DOWN, KC_LEFT,
-  KC_LSFT,  KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,                   _______, _______, KC_DEL,  KC_F11,  KC_F12,  _______,
-                             KC_LGUI, _______,     KC_ENT,      KC_SPC, _______,     KC_LALT
+  KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                     KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_F11,
+  _______,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                    KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, _______, KC_F12,
+  _______,  KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,                   KC_HOME,  KC_END, KC_PGDN, KC_PGUP, _______, KC_DEL,
+                             _______, _______,     _______,      _______, _______,     _______
 ),
 
 /*
- * RAISE (Symbols, Media & RGB Controls)
+ * RAISE (Sofle-faithful: symbols, mods, Ctrl-combos)
  * ,-----------------------------------------.                    ,-----------------------------------------.
- * |   ~  |   !  |   @  |   #  |   $  |   %  |                    |   ^  |   &  |   *  |   (  |   )  | Bspc |
+ * |      | Ins  | PScr | App  |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Ctrl |      |RGBoff| MPrv | MPly | MNxt |                    |   `  |   \  |   ]  |   [  |   -  |   =  |
+ * |      | LAlt | LCtl | LShf |      | Caps |                    |   =  |   -  |   [  |   ]  |   \  |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | LShf | RMTg | RMV+ | RMV- | VolD | VolU |                    |   ~  |   |  |   }  |   {  |   +  |   _  |
+ * |      |  ^Z  |  ^X  |  ^C  |  ^V  |      |                    |   _  |   +  |   {  |   }  |   |  | Num  |
  * `-----------------------------------------'                    `-----------------------------------------'
- *                         | LGUI | Game | Enter|      | Space|      | RAlt |
+ *                         |      | Game | Enter|      | Space|      |      |
  *                         `--------------------'      `--------------------'
  */
 [_RAISE] = LAYOUT_split_3x6_3(
-  S(KC_GRV), S(KC_1),  S(KC_2),      S(KC_3), S(KC_4), S(KC_5),            S(KC_6),   S(KC_7),    S(KC_8),    S(KC_9),    S(KC_0),   KC_BSPC,
-  KC_LCTL,   _______,  RGB_SOFT_OFF, KC_MPRV, KC_MPLY, KC_MNXT,            KC_GRV,    KC_BSLS,    KC_RBRC,    KC_LBRC,    KC_MINS,   KC_EQL,
-  KC_LSFT,   RM_TOGG,  RM_VALU,      RM_VALD, KC_VOLD, KC_VOLU,            S(KC_GRV), S(KC_BSLS), S(KC_RBRC), S(KC_LBRC), S(KC_EQL), S(KC_MINS),
-                             KC_LGUI, TG(_GAMING), KC_ENT,      KC_SPC, _______,     KC_RALT
+  KC_GRV,  KC_INS,  KC_PSCR, KC_APP,  KC_NO,   KC_NO,                     _______,    _______,    _______,    _______,    _______,    TG(_GAMING),
+  _______,  KC_LALT, KC_LCTL, KC_LSFT, KC_NO,   KC_CAPS,                   KC_EQL,     KC_MINS,    KC_LBRC,    KC_RBRC,    KC_BSLS,    _______,
+  _______,  C(KC_Z), C(KC_X), C(KC_C), C(KC_V), KC_NO,                     S(KC_MINS), S(KC_EQL),  S(KC_LBRC), S(KC_RBRC), S(KC_BSLS), TG(_NUMPAD),
+                             _______, _______, _______,      _______, _______,     _______
 ),
 
 /*
@@ -134,10 +150,29 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  *                         `--------------------'      `--------------------'
  */
 [_GAMING] = LAYOUT_split_3x6_3(
-  KC_ESC,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                     KC_P,    KC_O,    KC_I,    KC_U,    KC_T,    KC_BSPC,
-  KC_TAB,   KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                     KC_QUOT, KC_SCLN, KC_L,    KC_K,    KC_J,    KC_H,
-  KC_LSFT,  KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                     KC_ESC,  KC_SLSH, KC_DOT,  KC_COMM, KC_M,    KC_N,
-                             KC_LALT, KC_SPC,      KC_LCTL,     KC_LALT, TG(_GAMING), KC_ENT
+  KC_TAB,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                     KC_P,    KC_O,    KC_I,    KC_U,    KC_T,    KC_BSPC,
+  KC_ESC,   KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                     KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,
+  KC_LSFT,  KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                     KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
+                             KC_SPC, KC_LCTL,      KC_ENT,     KC_SPC, _______, TG(_GAMING)
+),
+
+/*
+ * NUMPAD (toggle from RAISE; top-right exits; middle right thumb is 0)
+ * ,-----------------------------------------.                    ,-----------------------------------------.
+ * |      |      |      |      |      |      |                    |   7  |   8  |   9  |   /  |   *  | Exit |
+ * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
+ * |      |      |      |      |      |      |                    |   4  |   5  |   6  |   -  |   +  |      |
+ * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
+ * |      |      |      |      |      |      |                    |   1  |   2  |   3  |      |   .  | Enter|
+ * `-----------------------------------------'                    `-----------------------------------------'
+ *                         |      |      |      |      |      |   0  |
+ *                         `--------------------'      `--------------------'
+ */
+[_NUMPAD] = LAYOUT_split_3x6_3(
+  _______, _______, _______, _______, _______, _______,                  KC_7,   KC_8,   KC_9,    KC_SLSH, KC_ASTR, TG(_NUMPAD),
+  _______, _______, _______, _______, _______, _______,                  KC_4,   KC_5,   KC_6,    KC_MINS, KC_PLUS, _______,
+  _______, _______, _______, _______, _______, _______,                  KC_1,   KC_2,   KC_3,    _______, KC_DOT,  KC_ENT,
+                           _______, _______, _______,          _______, _______, KC_0
 ),
 };
 
@@ -207,6 +242,13 @@ layer_state_t layer_state_set_user(layer_state_t state) {
             hsv_t hsv = rgb_matrix_get_hsv();
             rgb_matrix_sethsv_noeeprom(hsv.h, hsv.s, 60);
         } break;
+        case _NUMPAD: {
+            // Numpad: static green, reduced brightness
+            rgb_matrix_mode_noeeprom(RGB_MATRIX_SOLID_COLOR);
+            rgb_matrix_sethsv_noeeprom(HSV_GREEN);
+            hsv_t hsv = rgb_matrix_get_hsv();
+            rgb_matrix_sethsv_noeeprom(hsv.h, hsv.s, 80);
+        } break;
         default: {
             // Base: rainbow pinwheels, slightly dimmed, slower speed
             rgb_matrix_mode_noeeprom(RGB_MATRIX_RAINBOW_PINWHEELS);
@@ -257,6 +299,105 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
 
     switch (keycode) {
+        // Symbol-hold: tap = letter, hold = shifted symbol. Timing (TAPPING_TERM,
+        // FLOW_TAP_TERM, CHORDAL_HOLD, PERMISSIVE_HOLD) is shared with HRMs via
+        // QMK's action_tapping state machine. See docs/mod_tap.md "Intercepting Mod-Taps".
+        case LT(0, KC_R):
+            if (!record->tap.count && record->event.pressed) { tap_code16(S(KC_9));     return false; }
+            return true;
+        case LT(0, KC_T):
+            if (!record->tap.count && record->event.pressed) { tap_code16(KC_LBRC);     return false; }
+            return true;
+        case LT(0, KC_Y):
+            if (!record->tap.count && record->event.pressed) { tap_code16(KC_RBRC);     return false; }
+            return true;
+        case LT(0, KC_U):
+            if (!record->tap.count && record->event.pressed) { tap_code16(S(KC_0));     return false; }
+            return true;
+        case LT(0, KC_G):
+            if (!record->tap.count && record->event.pressed) { tap_code16(S(KC_LBRC));  return false; }
+            return true;
+        case LT(0, KC_H):
+            if (!record->tap.count && record->event.pressed) { tap_code16(S(KC_RBRC));  return false; }
+            return true;
+        case LT(0, KC_B):
+            if (!record->tap.count && record->event.pressed) { tap_code16(S(KC_COMM));  return false; }
+            return true;
+        case LT(0, KC_N):
+            if (!record->tap.count && record->event.pressed) { tap_code16(S(KC_DOT));   return false; }
+            return true;
+        case KC_PRVWD:
+            if (record->event.pressed) {
+                if (keymap_config.swap_lctl_lgui) {
+                    register_mods(mod_config(MOD_LALT));
+                    register_code(KC_LEFT);
+                } else {
+                    register_mods(mod_config(MOD_LCTL));
+                    register_code(KC_LEFT);
+                }
+            } else {
+                if (keymap_config.swap_lctl_lgui) {
+                    unregister_mods(mod_config(MOD_LALT));
+                    unregister_code(KC_LEFT);
+                } else {
+                    unregister_mods(mod_config(MOD_LCTL));
+                    unregister_code(KC_LEFT);
+                }
+            }
+            break;
+        case KC_NXTWD:
+            if (record->event.pressed) {
+                if (keymap_config.swap_lctl_lgui) {
+                    register_mods(mod_config(MOD_LALT));
+                    register_code(KC_RIGHT);
+                } else {
+                    register_mods(mod_config(MOD_LCTL));
+                    register_code(KC_RIGHT);
+                }
+            } else {
+                if (keymap_config.swap_lctl_lgui) {
+                    unregister_mods(mod_config(MOD_LALT));
+                    unregister_code(KC_RIGHT);
+                } else {
+                    unregister_mods(mod_config(MOD_LCTL));
+                    unregister_code(KC_RIGHT);
+                }
+            }
+            break;
+        case KC_LSTRT:
+            if (record->event.pressed) {
+                if (keymap_config.swap_lctl_lgui) {
+                    register_mods(mod_config(MOD_LCTL));
+                    register_code(KC_LEFT);
+                } else {
+                    register_code(KC_HOME);
+                }
+            } else {
+                if (keymap_config.swap_lctl_lgui) {
+                    unregister_mods(mod_config(MOD_LCTL));
+                    unregister_code(KC_LEFT);
+                } else {
+                    unregister_code(KC_HOME);
+                }
+            }
+            break;
+        case KC_LEND:
+            if (record->event.pressed) {
+                if (keymap_config.swap_lctl_lgui) {
+                    register_mods(mod_config(MOD_LCTL));
+                    register_code(KC_RIGHT);
+                } else {
+                    register_code(KC_END);
+                }
+            } else {
+                if (keymap_config.swap_lctl_lgui) {
+                    unregister_mods(mod_config(MOD_LCTL));
+                    unregister_code(KC_RIGHT);
+                } else {
+                    unregister_code(KC_END);
+                }
+            }
+            break;
         case KC_CAPS:
             // Block Caps from any source unless explicitly allowed by firmware
             if (!allow_caps_toggle_internal) {
@@ -285,9 +426,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             return false;
 #endif
     }
-    
+
     // Copy/paste OLED feedback removed; handled by userspace if desired
-    
+
     return true;
 }
 
@@ -337,57 +478,3 @@ bool led_update_user(led_t led_state) {
 }
 
 
-#ifdef VIA_ENABLE
-// Gracefully respond to VIA lighting queries for unsupported channels
-void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
-    (void)length;
-    uint8_t *command_id = &data[0];
-    uint8_t *channel_id = &data[1];
-
-#ifndef BACKLIGHT_ENABLE
-    if (*channel_id == id_qmk_backlight_channel) {
-        if (*command_id == id_custom_get_value) {
-            uint8_t *value_id   = &data[2];
-            uint8_t *value_data = &data[3];
-            switch (*value_id) {
-                case id_qmk_backlight_brightness:
-                case id_qmk_backlight_effect:
-                    value_data[0] = 0; // report disabled/zero
-                    break;
-                default:
-                    break;
-            }
-        }
-        // Accept set/save as no-ops
-        return;
-    }
-#endif
-
-#ifndef RGBLIGHT_ENABLE
-    if (*channel_id == id_qmk_rgblight_channel) {
-        if (*command_id == id_custom_get_value) {
-            uint8_t *value_id   = &data[2];
-            uint8_t *value_data = &data[3];
-            switch (*value_id) {
-                case id_qmk_rgblight_brightness:
-                case id_qmk_rgblight_effect:
-                case id_qmk_rgblight_effect_speed:
-                    value_data[0] = 0;
-                    break;
-                case id_qmk_rgblight_color:
-                    value_data[0] = 0; // hue
-                    value_data[1] = 0; // sat
-                    break;
-                default:
-                    break;
-            }
-        }
-        // Accept set/save as no-ops
-        return;
-    }
-#endif
-
-    // Not handled by keyboard-level custom handler
-    *command_id = id_unhandled;
-}
-#endif // VIA_ENABLE

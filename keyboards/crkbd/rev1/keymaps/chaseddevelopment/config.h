@@ -68,6 +68,11 @@
 #define TAPPING_TERM_PER_KEY
 
 #define CHORDAL_HOLD
+// On cross-hand interruption, require nested press/release before settling as hold
+#define PERMISSIVE_HOLD
+// Suppress hold when a tap-hold key is pressed within 150ms of the previous key
+// (eliminates rolling corruption on HRMs and LT(0,X) symbol-holds during fast typing)
+#define FLOW_TAP_TERM 150
 
 // RGB Matrix configuration (Corne rev1-style: 54 LEDs total, 27 per side)
 #ifdef RGB_MATRIX_ENABLE
