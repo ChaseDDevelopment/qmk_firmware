@@ -131,9 +131,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  *                         `--------------------'      `--------------------'
  */
 [_RAISE] = LAYOUT_split_3x6_3(
-  KC_GRV,  KC_INS,  KC_PSCR, KC_APP,  KC_NO,   KC_NO,                     _______,    _______,    _______,    _______,    _______,    TG(_GAMING),
-  _______,  KC_LALT, KC_LCTL, KC_LSFT, KC_NO,   KC_CAPS,                   KC_EQL,     KC_MINS,    KC_LBRC,    KC_RBRC,    KC_BSLS,    _______,
-  _______,  C(KC_Z), C(KC_X), C(KC_C), C(KC_V), KC_NO,                     S(KC_MINS), S(KC_EQL),  S(KC_LBRC), S(KC_RBRC), S(KC_BSLS), TG(_NUMPAD),
+  KC_GRV,  KC_INS,  KC_PSCR, KC_APP,  KC_NO,   KC_NO,                     _______,    _______,    _______,    _______,    _______,    _______,
+  _______,  KC_LALT, KC_LCTL, KC_LSFT, KC_NO,   KC_CAPS,                   KC_EQL,     KC_MINS,    KC_LBRC,    KC_RBRC,    KC_BSLS,    TG(_GAMING),
+  _______,  C(KC_Z), C(KC_X), C(KC_C), C(KC_V), KC_NO,                     S(KC_MINS), S(KC_EQL),  S(KC_LBRC), S(KC_RBRC), S(KC_BSLS), MO(_NUMPAD),
                              _______, _______, _______,      _______, _______,     _______
 ),
 
@@ -172,7 +172,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   _______, _______, _______, _______, _______, _______,                  KC_7,   KC_8,   KC_9,    KC_SLSH, KC_ASTR, TG(_NUMPAD),
   _______, _______, _______, _______, _______, _______,                  KC_4,   KC_5,   KC_6,    KC_MINS, KC_PLUS, _______,
   _______, _______, _______, _______, _______, _______,                  KC_1,   KC_2,   KC_3,    _______, KC_DOT,  KC_ENT,
-                           _______, _______, _______,          _______, _______, KC_0
+                           _______, _______, _______,          _______, KC_0, _______
 ),
 };
 
